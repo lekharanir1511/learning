@@ -1,24 +1,25 @@
 const mongoose = require("mongoose");
 
-const enrolledSchema = new mongoose.Schema({
+const enrolledCourseSchema = new mongoose.Schema({
   title: {
     type: String,
-    required: true
+    required: true,
   },
   instructor: {
     type: String,
-    required: true
+    required: true,
+  },
+  image: {
+    type: String,
   },
   progress: {
     type: Number,
-    default: 0
+    default: 0,
   },
-  lastLesson: {
-    type: String
+  completed: {
+    type: Boolean,
+    default: false,
   },
-  lastAccessed: {
-    type: String
-  }
-});
+}, { timestamps: true });
 
-module.exports = mongoose.model("EnrolledCourse", enrolledSchema);
+module.exports = mongoose.model("EnrolledCourse", enrolledCourseSchema);
