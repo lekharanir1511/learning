@@ -6,7 +6,7 @@ export default function CourseCard({
   onSave
 }) {
   return (
-    <div className="bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300 flex flex-col h-full">
+    <div className="bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300 flex flex-col h-full text-white">
 
       {/* Image */}
       <img
@@ -18,7 +18,7 @@ export default function CourseCard({
       {/* Content */}
       <div className="p-4 flex flex-col flex-grow">
 
-        <h3 className="font-bold text-lg mb-1">
+        <h3 className="font-bold text-lg mb-1 text-black">
           {title}
         </h3>
 

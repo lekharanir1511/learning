@@ -123,7 +123,7 @@ export default function Courses() {
 
   const Section = ({ title, courses }) => (
     <div className="mb-16">
-      <h2 className="text-3xl font-bold mb-8 text-black border-b border-gray-300 pb-2">
+      <h2 className="text-3xl font-bold mb-8 text-white border-b border-gray-300 pb-2">
         {title}
       </h2>
 
@@ -140,7 +140,7 @@ export default function Courses() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-black text-white">
 
       {/* NAVBAR */}
       <nav className="bg-black text-white flex justify-between items-center px-10 py-5 shadow-lg">

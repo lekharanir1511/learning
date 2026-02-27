@@ -3,146 +3,100 @@ import { Link } from "react-router-dom";
 
 const Dashboard = () => {
 
-  // Dummy Data
-  const exploreCourses = [
-    {
-      title: "React - The Complete Guide",
-      platform: "Udemy",
-      link: "https://www.udemy.com/",
-      image: "https://source.unsplash.com/400x250/?reactjs"
-    },
-    {
-      title: "Full Stack Web Development",
-      platform: "Coursera",
-      link: "https://www.coursera.org/",
-      image: "https://source.unsplash.com/400x250/?webdevelopment"
-    }
+  // ✅ Mock Data (No External Libraries Required)
+  const totalCourses = 12;
+  const completedCourses = 5;
+  const activeCourses = 4;
+  const totalNotes = 18;
+  const totalTasks = 6;
+
+  const badges = [
+    { title: "Beginner", condition: completedCourses >= 1 },
+    { title: "Intermediate", condition: completedCourses >= 5 },
+    { title: "Pro Learner", condition: completedCourses >= 10 }
   ];
 
-  const savedCourses = [
-    { title: "Node.js Masterclass", platform: "Udemy" },
-    { title: "UI/UX Design Basics", platform: "Coursera" }
+  const activityTimeline = [
+    "Completed React Course",
+    "Added New Note",
+    "Scheduled Timetable Task",
+    "Completed Node.js Course"
   ];
 
-  const recentlyViewed = [
-    { title: "MongoDB for Beginners", platform: "Udemy" },
-    { title: "JavaScript Advanced Concepts", platform: "Coursera" }
-  ];
-
-  const recommendedCourses = [
-    { title: "Next.js Complete Bootcamp", level: "Intermediate" },
-    { title: "Data Structures & Algorithms", level: "Advanced" }
+  const upcomingTasks = [
+    { task: "React Revision", time: "10:00 AM" },
+    { task: "Backend Practice", time: "2:00 PM" }
   ];
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-black text-white">
 
       {/* NAVBAR */}
-      <nav className="bg-black text-white flex justify-between items-center px-10 py-5 shadow-lg">
-        <div className="text-2xl font-bold tracking-wide">
-          LearningX
-        </div>
-
-        <div className="flex space-x-10 text-lg font-semibold">
-
-          <Link to="/courses" className="hover:text-yellow-400 transition">
-            Courses
-          </Link>
-
-          <Link to="/mylearning" className="hover:text-yellow-400 transition">
-            My Learning
-          </Link>
-
-          <Link to="/dashboard" className="text-yellow-400 border-b-2 border-yellow-400 pb-1">
-            Dashboard
-          </Link>
-
-          <Link to="/userdetails" className="hover:text-yellow-400 transition">
-            User Details
-          </Link>
-
+      <nav className="bg-black border-b border-gray-800 flex justify-between items-center px-10 py-5">
+        <div className="text-2xl font-bold">LearningX</div>
+        <div className="flex space-x-8 text-lg">
+          <Link to="/courses" className="hover:text-yellow-400">Courses</Link>
+          <Link to="/mylearning" className="hover:text-yellow-400">My Learning</Link>
+          <Link to="/dashboard" className="text-yellow-400 border-b-2 border-yellow-400 pb-1">Dashboard</Link>
+          <Link to="/userdetails" className="hover:text-yellow-400">User Details</Link>
         </div>
       </nav>
 
       <div className="p-10">
+        <h1 className="text-4xl font-bold mb-10">📊 Student Dashboard</h1>
 
-        <h1 className="text-3xl font-bold mb-8 text-gray-800">
-          📊 Student Dashboard
-        </h1>
+        {/* ================= STATS CARDS ================= */}
+        <section className="grid md:grid-cols-3 lg:grid-cols-5 gap-6 mb-12">
+          {[
+            { label: "Total Courses", value: totalCourses },
+            { label: "Completed", value: completedCourses },
+            { label: "Active", value: activeCourses },
+            { label: "Total Notes", value: totalNotes },
+            { label: "Total Tasks", value: totalTasks }
+          ].map((stat, index) => (
+            <div key={index} className="bg-zinc-900 border border-gray-800 rounded-2xl p-6 text-center hover:scale-105 transition">
+              <h2 className="text-3xl font-bold text-yellow-400">{stat.value}</h2>
+              <p className="text-gray-400 mt-2">{stat.label}</p>
+            </div>
+          ))}
+        </section>
 
-        {/* 🌐 Explore Online Courses */}
+        {/* ================= BADGES ================= */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold mb-6">🌐 Explore Online Courses</h2>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            {exploreCourses.map((course, index) => (
-              <div key={index} className="bg-white shadow-lg rounded-lg overflow-hidden hover:shadow-xl transition">
-
-                <img src={course.image} alt={course.title} className="w-full h-48 object-cover" />
-
-                <div className="p-5">
-                  <h3 className="text-lg font-bold text-gray-800">{course.title}</h3>
-                  <p className="text-gray-600 mb-4">Platform: {course.platform}</p>
-
-                  <a
-                    href={course.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="bg-yellow-400 px-4 py-2 rounded font-semibold hover:bg-yellow-500 transition"
-                  >
-                    Visit Course ▶
-                  </a>
-                </div>
-
+          <h2 className="text-2xl font-semibold mb-6">🏆 Achievements</h2>
+          <div className="flex gap-6 flex-wrap">
+            {badges.map((badge, index) => (
+              <div
+                key={index}
+                className={`px-6 py-3 rounded-full border ${badge.condition ? "border-yellow-400 text-yellow-400" : "border-gray-700 text-gray-600"}`}
+              >
+                {badge.title}
               </div>
             ))}
           </div>
         </section>
 
-
-        {/* 🔖 Saved Courses */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-semibold mb-6">🔖 Saved Courses</h2>
-
-          <div className="bg-white rounded-lg shadow p-6 space-y-4">
-            {savedCourses.map((course, index) => (
-              <div key={index} className="flex justify-between border-b pb-3">
-                <span className="font-medium text-gray-700">{course.title}</span>
-                <span className="text-gray-500">{course.platform}</span>
+        {/* ================= ACTIVITY TIMELINE ================= */}
+        <section className="bg-zinc-900 border border-gray-800 rounded-2xl p-8 mb-12">
+          <h2 className="text-2xl font-semibold mb-6">📜 Activity Timeline</h2>
+          <div className="space-y-4">
+            {activityTimeline.map((activity, index) => (
+              <div key={index} className="flex items-center gap-4">
+                <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
+                <p className="text-gray-300">{activity}</p>
               </div>
             ))}
           </div>
         </section>
 
-
-        {/* ▶ Recently Viewed */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-semibold mb-6">▶ Recently Viewed</h2>
-
-          <div className="bg-white rounded-lg shadow p-6 space-y-4">
-            {recentlyViewed.map((course, index) => (
-              <div key={index} className="flex justify-between border-b pb-3">
-                <span className="font-medium text-gray-700">{course.title}</span>
-                <span className="text-gray-500">{course.platform}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-
-        {/* ⭐ Recommended Courses */}
+        {/* ================= UPCOMING TASKS ================= */}
         <section>
-          <h2 className="text-2xl font-semibold mb-6">⭐ Recommended Courses</h2>
-
+          <h2 className="text-2xl font-semibold mb-6">⏰ Upcoming Tasks</h2>
           <div className="grid md:grid-cols-2 gap-6">
-            {recommendedCourses.map((course, index) => (
-              <div key={index} className="bg-white shadow rounded-lg p-6 hover:shadow-xl transition">
-                <h3 className="text-lg font-bold text-gray-800">{course.title}</h3>
-                <p className="text-gray-600 mt-2">Level: {course.level}</p>
-
-                <button className="mt-4 bg-black text-white px-4 py-2 rounded hover:bg-gray-800 transition">
-                  Enroll Now
-                </button>
+            {upcomingTasks.map((task, index) => (
+              <div key={index} className="bg-zinc-900 border border-gray-800 rounded-2xl p-6 hover:scale-105 transition">
+                <h3 className="text-lg font-bold text-yellow-400">{task.task}</h3>
+                <p className="text-gray-400 mt-2">Time: {task.time}</p>
               </div>
             ))}
           </div>
