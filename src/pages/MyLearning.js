@@ -5,44 +5,82 @@ const MyLearningPage = () => {
   const [savedCourses, setSavedCourses] = useState([]);
   const [timetable, setTimetable] = useState([]);
   const [notes, setNotes] = useState([]);
-  const [task, setTask] = useState({ subject: "", time: "" });
+  const [task, setTask] = useState({ subject: "", time: "", date: "" });
   const [noteText, setNoteText] = useState("");
   const [selectedCourse, setSelectedCourse] = useState("");
   const [editingNoteId, setEditingNoteId] = useState(null);
 
   // ✅ Load Data
   useEffect(() => {
-    const storedCourses = JSON.parse(localStorage.getItem("savedCourses")) || [];
-    const storedNotes = JSON.parse(localStorage.getItem("notes")) || [];
-    setSavedCourses(storedCourses);
-    setNotes(storedNotes);
+    // Fetch saved courses from backend
+    fetch('http://localhost:5000/api/enrolled')
+      .then(res => res.json())
+      .then(data => {
+        const mapped = data.map(item => ({ ...item, id: item._id }));
+        setSavedCourses(mapped);
+      })
+      .catch(err => console.error('Error fetching enrolled:', err));
+
+    // Fetch notes from backend
+    fetch('http://localhost:5000/api/notes')
+      .then(res => res.json())
+      .then(data => {
+        const mapped = data.map(item => ({ id: item._id, course: item.course, text: item.content }));
+        setNotes(mapped);
+      })
+      .catch(err => console.error('Error fetching notes:', err));
+
+    // Fetch timetable from backend
+    fetch('http://localhost:5000/api/schedule')
+      .then(res => res.json())
+      .then(data => {
+        const mapped = data.map(item => ({ subject: item.subject, time: item.time, date: item.date, id: item._id }));
+        setTimetable(mapped);
+      })
+      .catch(err => console.error('Error fetching schedules:', err));
   }, []);
 
   // ✅ Save Notes
-  const saveNote = () => {
+  const saveNote = async () => {
     if (!noteText || !selectedCourse) return;
 
-    let updated;
-
     if (editingNoteId) {
-      updated = notes.map((note) =>
-        note.id === editingNoteId
-          ? { ...note, text: noteText, course: selectedCourse }
-          : note
-      );
-      setEditingNoteId(null);
+      // Update existing note
+      try {
+        const res = await fetch(`http://localhost:5000/api/notes/${editingNoteId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: noteText, course: selectedCourse })
+        });
+        const updatedNote = await res.json();
+        const updated = notes.map((note) =>
+          note.id === editingNoteId
+            ? { id: updatedNote._id, course: updatedNote.course, text: updatedNote.content }
+            : note
+        );
+        setNotes(updated);
+        setEditingNoteId(null);
+      } catch (err) {
+        console.error('Error updating note:', err);
+      }
     } else {
-      const newNote = {
-        id: Date.now(),
-        course: selectedCourse,
-        text: noteText,
-      };
-      updated = [...notes, newNote];
+      // Add new note
+      try {
+        const res = await fetch('http://localhost:5000/api/notes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ course: selectedCourse, content: noteText })
+        });
+        const newNote = await res.json();
+        const addedNote = { id: newNote._id, course: newNote.course, text: newNote.content };
+        setNotes([...notes, addedNote]);
+      } catch (err) {
+        console.error('Error saving note:', err);
+      }
     }
 
-    setNotes(updated);
-    localStorage.setItem("notes", JSON.stringify(updated));
     setNoteText("");
+    setSelectedCourse("");
   };
 
   const editNote = (note) => {
@@ -51,35 +89,64 @@ const MyLearningPage = () => {
     setEditingNoteId(note.id);
   };
 
-  const deleteNote = (id) => {
-    const updated = notes.filter((note) => note.id !== id);
-    setNotes(updated);
-    localStorage.setItem("notes", JSON.stringify(updated));
-  };
-
-  // ✅ Completion Toggle
-  const toggleCompleted = (title) => {
-    const updated = savedCourses.map((course) =>
-      course.title === title
-        ? { ...course, completed: !course.completed }
-        : course
-    );
-
-    setSavedCourses(updated);
-    localStorage.setItem("savedCourses", JSON.stringify(updated));
-  };
-
-  // ✅ Timetable
-  const addTask = () => {
-    if (task.subject && task.time) {
-      const updated = [...timetable, { ...task, id: Date.now() }];
-      setTimetable(updated);
-      setTask({ subject: "", time: "" });
+  const deleteNote = async (id) => {
+    try {
+      await fetch(`http://localhost:5000/api/notes/${id}`, { method: 'DELETE' });
+      const updated = notes.filter((note) => note.id !== id);
+      setNotes(updated);
+    } catch (err) {
+      console.error('Error deleting note:', err);
     }
   };
 
-  const removeTask = (id) => {
-    setTimetable(timetable.filter((item) => item.id !== id));
+  // ✅ Completion Toggle
+  const toggleCompleted = async (title) => {
+    const course = savedCourses.find(c => c.title === title);
+    if (!course) return;
+
+    const newCompleted = !course.completed;
+
+    try {
+      await fetch(`http://localhost:5000/api/enrolled/${course.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ completed: newCompleted })
+      });
+
+      const updated = savedCourses.map((c) =>
+        c.title === title ? { ...c, completed: newCompleted } : c
+      );
+      setSavedCourses(updated);
+    } catch (err) {
+      console.error('Error updating completion:', err);
+    }
+  };
+
+  // ✅ Timetable
+  const addTask = async () => {
+    if (task.subject && task.time && task.date) {
+      try {
+        const res = await fetch('http://localhost:5000/api/schedule', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(task)
+        });
+        const newItem = await res.json();
+        setTimetable([...timetable, { subject: newItem.subject, time: newItem.time, date: newItem.date, id: newItem._id }]);
+        setTask({ subject: "", time: "", date: "" });
+      } catch (err) {
+        console.error('Error adding schedule:', err);
+      }
+    }
+  };
+
+  const removeTask = async (id) => {
+    try {
+      await fetch(`http://localhost:5000/api/schedule/${id}`, { method: 'DELETE' });
+      setTimetable(timetable.filter((item) => item.id !== id));
+    } catch (err) {
+      console.error('Error deleting schedule:', err);
+    }
   };
 
   return (
@@ -188,7 +255,7 @@ const MyLearningPage = () => {
           <h2 className="text-2xl text-gray-300 mb-6">Timetable</h2>
 
           <div className="bg-zinc-900 border border-gray-800 rounded-2xl p-6 mb-6">
-            <div className="grid md:grid-cols-3 gap-4">
+            <div className="grid md:grid-cols-4 gap-4">
               <input
                 type="text"
                 placeholder="Subject"
@@ -200,6 +267,12 @@ const MyLearningPage = () => {
                 type="time"
                 value={task.time}
                 onChange={(e) => setTask({ ...task, time: e.target.value })}
+                className="bg-black border border-gray-700 rounded-lg px-4 py-2 focus:border-yellow-400 focus:outline-none"
+              />
+              <input
+                type="date"
+                value={task.date}
+                onChange={(e) => setTask({ ...task, date: e.target.value })}
                 className="bg-black border border-gray-700 rounded-lg px-4 py-2 focus:border-yellow-400 focus:outline-none"
               />
               <button
@@ -216,7 +289,7 @@ const MyLearningPage = () => {
               <div key={item.id} className="flex justify-between bg-zinc-900 border border-gray-800 rounded-xl p-4">
                 <div>
                   <h4 className="font-semibold">{item.subject}</h4>
-                  <p className="text-gray-400">Time: {item.time}</p>
+                  <p className="text-gray-400">Time: {item.time} | Date: {item.date}</p>
                 </div>
                 <button onClick={() => removeTask(item.id)} className="text-red-500">
                   Delete

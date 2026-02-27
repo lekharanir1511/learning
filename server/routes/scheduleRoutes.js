@@ -27,4 +27,17 @@ router.get("/", async (req, res) => {
   }
 });
 
+// Delete Schedule
+router.delete("/:id", async (req, res) => {
+  try {
+    const deletedSchedule = await Schedule.findByIdAndDelete(req.params.id);
+    if (!deletedSchedule) {
+      return res.status(404).json({ error: "Schedule not found" });
+    }
+    res.json({ message: "Schedule deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

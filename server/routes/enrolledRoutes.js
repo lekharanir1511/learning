@@ -17,11 +17,8 @@ router.post("/", async (req, res) => {
 
 // ✅ Mark course as completed
 router.put("/:id", async (req, res) => {
-  await Enrolled.findByIdAndUpdate(req.params.id, {
-    completed: true,
-    progress: 100
-  });
-  res.json({ message: "Course Completed" });
+  await Enrolled.findByIdAndUpdate(req.params.id, req.body);
+  res.json({ message: "Course Updated" });
 });
 
 module.exports = router;

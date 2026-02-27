@@ -1,14 +1,40 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 
 const Dashboard = () => {
 
-  // ✅ Mock Data (No External Libraries Required)
-  const totalCourses = 12;
-  const completedCourses = 5;
-  const activeCourses = 4;
-  const totalNotes = 18;
-  const totalTasks = 6;
+  const [totalCourses, setTotalCourses] = useState(0);
+  const [completedCourses, setCompletedCourses] = useState(0);
+  const [activeCourses, setActiveCourses] = useState(0);
+  const [totalNotes, setTotalNotes] = useState(0);
+  const [totalTasks, setTotalTasks] = useState(0);
+
+  useEffect(() => {
+    // Fetch enrolled courses
+    fetch('http://localhost:5000/api/enrolled')
+      .then(res => res.json())
+      .then(data => {
+        const total = data.length;
+        const completed = data.filter(c => c.completed).length;
+        const active = total - completed;
+        setTotalCourses(total);
+        setCompletedCourses(completed);
+        setActiveCourses(active);
+      })
+      .catch(err => console.error('Error fetching enrolled:', err));
+
+    // Fetch notes
+    fetch('http://localhost:5000/api/notes')
+      .then(res => res.json())
+      .then(data => setTotalNotes(data.length))
+      .catch(err => console.error('Error fetching notes:', err));
+
+    // Fetch schedules
+    fetch('http://localhost:5000/api/schedule')
+      .then(res => res.json())
+      .then(data => setTotalTasks(data.length))
+      .catch(err => console.error('Error fetching schedules:', err));
+  }, []);
 
   const badges = [
     { title: "Beginner", condition: completedCourses >= 1 },

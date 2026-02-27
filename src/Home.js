@@ -1,6 +1,8 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Home() {
+  const navigate = useNavigate();
+
   return (
     <div className="bg-black min-h-screen text-white">
 
@@ -20,7 +22,7 @@ function Home() {
 
         {/* Right */}
         <div className="space-x-4">
-          <button className="px-4 py-1 border border-white rounded hover:bg-white hover:text-black">
+          <button onClick={() => navigate('/login')} className="px-4 py-1 border border-white rounded hover:bg-white hover:text-black">
             Log In
           </button>
           <button className="px-4 py-1 bg-white text-black rounded">
@@ -48,7 +50,7 @@ function Home() {
         {/* RIGHT IMAGE */}
         <div className="md:w-1/2 mt-10 md:mt-0 flex justify-center">
           <img
-            src="hi.png"
+            src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
             alt="student"
             className="rounded-3xl w-96"
           />

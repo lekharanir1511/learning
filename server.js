@@ -13,12 +13,14 @@ const enrolledRoutes = require("./server/routes/enrolledRoutes");
 const blogRoutes = require("./server/routes/blogRoutes");
 const noteRoutes = require("./server/routes/noteRoutes");
 const scheduleRoutes = require("./server/routes/scheduleRoutes");
+const authRoutes = require("./server/routes/authRoutes");
 
 // ✅ Use Routes (DO NOT REMOVE ANY)
 app.use("/api/enrolled", enrolledRoutes);
 app.use("/api/blogs", blogRoutes);
 app.use("/api/notes", noteRoutes);
-app.use("/api/schedule", scheduleRoutes);   // ✅ Added properly
+app.use("/api/schedule", scheduleRoutes);
+app.use("/api/auth", authRoutes);   // ✅ Added properly
 
 // ✅ MongoDB Connection
 mongoose.connect("mongodb://127.0.0.1:27017/vaclms", {

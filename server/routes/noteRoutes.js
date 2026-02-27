@@ -23,4 +23,30 @@ router.get("/", async (req, res) => {
   }
 });
 
+// Update Note
+router.put("/:id", async (req, res) => {
+  try {
+    const updatedNote = await Note.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!updatedNote) {
+      return res.status(404).json({ error: "Note not found" });
+    }
+    res.json(updatedNote);
+  } catch (err) {
+    res.status(500).json(err);
+  }
+});
+
+// Delete Note
+router.delete("/:id", async (req, res) => {
+  try {
+    const deletedNote = await Note.findByIdAndDelete(req.params.id);
+    if (!deletedNote) {
+      return res.status(404).json({ error: "Note not found" });
+    }
+    res.json({ message: "Note deleted successfully" });
+  } catch (err) {
+    res.status(500).json(err);
+  }
+});
+
 module.exports = router;

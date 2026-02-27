@@ -1,24 +1,31 @@
 import CourseCard from "../components/CourseCard";
 import { Link } from "react-router-dom";
+import { useState } from "react";
 
 export default function Courses() {
 
+  const [searchTerm, setSearchTerm] = useState("");
+
   // ✅ Save Course Function
-  const saveToMyLearning = (course) => {
-    const saved = JSON.parse(localStorage.getItem("savedCourses")) || [];
-
-    const exists = saved.find(
-      (item) => item.title === course.title
-    );
-
-    if (!exists) {
-      saved.push(course);
-      console.log("Course Saved:", course);
-      // localStorage.setItem("savedCourses", JSON.stringify(saved));
-      // alert("Course Saved Successfully ✅");
-    } else {
-      console.log("Course already saved");
-      // alert("Already Saved ⚠");
+  const saveToMyLearning = async (course) => {
+    try {
+      const response = await fetch('http://localhost:5000/api/enrolled', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: course.title,
+          instructor: course.instructor,
+          image: course.image
+        })
+      });
+      if (response.ok) {
+        alert("Course Saved Successfully ✅");
+      } else {
+        alert("Failed to save course");
+      }
+    } catch (err) {
+      console.error('Error saving course:', err);
+      alert("Error saving course");
     }
   };
 
@@ -139,6 +146,22 @@ export default function Courses() {
     </div>
   );
 
+  // Filter courses based on search term
+  const filteredWebDevCourses = webDevCourses.filter(course =>
+    course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    course.instructor.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const filteredFullStackCourses = fullStackCourses.filter(course =>
+    course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    course.instructor.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const filteredCyberCourses = cyberCourses.filter(course =>
+    course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    course.instructor.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="min-h-screen bg-black text-white">
 
@@ -168,9 +191,20 @@ export default function Courses() {
       </nav>
 
       <div className="px-10 py-12">
-        <Section title="Web Development" courses={webDevCourses} />
-        <Section title="Full Stack Development" courses={fullStackCourses} />
-        <Section title="Cyber Security" courses={cyberCourses} />
+        {/* Search Bar */}
+        <div className="mb-8">
+          <input
+            type="text"
+            placeholder="Search courses by title or instructor..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full max-w-md bg-black border border-gray-700 rounded-lg px-4 py-2 focus:border-yellow-400 focus:outline-none text-white"
+          />
+        </div>
+
+        <Section title="Web Development" courses={filteredWebDevCourses} />
+        <Section title="Full Stack Development" courses={filteredFullStackCourses} />
+        <Section title="Cyber Security" courses={filteredCyberCourses} />
       </div>
 
     </div>
